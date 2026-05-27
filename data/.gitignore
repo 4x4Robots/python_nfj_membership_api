@@ -1,0 +1,7 @@
+
+# ignore all files in the data/ directory because they are probably sensitive
+/*
+
+# except this .gitignore file
+!/.gitignore
+
