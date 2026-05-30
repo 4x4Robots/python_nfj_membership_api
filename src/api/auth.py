@@ -3,12 +3,16 @@
 
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
+from functools import lru_cache
 
 import jwt
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jwt.exceptions import InvalidTokenError
 from pydantic import BaseModel
+
+
+from . import config
 
 # to get a string like this run:
 # openssl rand -hex 32
@@ -27,6 +31,12 @@ fake_users_db = {
         "disabled": False,
     }
 }
+
+
+@lru_cache
+def get_settings():
+    return config.Settings()
+
 
 
 class Token(BaseModel):
@@ -51,7 +61,7 @@ class UserInDB(User):
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
 
-app = FastAPI()
+app = FastAPI(title=get_settings().app_name)
 
 
 def verify_password(plain_password, hashed_password):
@@ -119,6 +129,14 @@ async def get_current_active_user(
     if current_user.disabled:
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
+
+
+@app.get("/info")
+async def info(settings: Annotated[config.Settings, Depends(get_settings)]):
+    return {
+        "app_name": settings.app_name,
+        "admin_email": settings.admin_email,
+    }
 
 
 @app.post("/token")
