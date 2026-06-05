@@ -35,8 +35,7 @@ fake_users_db = {
 
 @lru_cache
 def get_settings():
-    return config.Settings()
-
+    return config.Settings()  # type: ignore
 
 
 class Token(BaseModel):
@@ -60,6 +59,10 @@ class UserInDB(User):
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="token")
+
+# TODO use lifespan to validate users database and prepare logging
+# https://fastapi.tiangolo.com/advanced/events/#lifespan
+
 
 app = FastAPI(title=get_settings().app_name)
 
